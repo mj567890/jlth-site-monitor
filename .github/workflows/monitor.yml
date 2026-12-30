@@ -1,0 +1,54 @@
+name: External site availability monitor
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+    inputs:
+      test_email:
+        description: "发送一封部署验证邮件（不修改告警状态）"
+        type: boolean
+        default: false
+      dry_run:
+        description: "只探测并打印结果，不发邮件、不写状态"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: external-site-monitor
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check out monitor
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: true
+
+      - name: Configure state commit identity
+        run: |
+          git config user.name "site-monitor[bot]"
+          git config user.email "site-monitor[bot]@users.noreply.github.com"
+
+      - name: Run external probes
+        env:
+          TEST_EMAIL: ${{ inputs.test_email }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          EMAIL_USER: ${{ secrets.EMAIL_USER }}
+          EMAIL_PASS: ${{ secrets.EMAIL_PASS }}
+          ALERT_TO: ${{ secrets.ALERT_TO }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            python3 monitor.py --dry-run
+          elif [ "$TEST_EMAIL" = "true" ]; then
+            python3 monitor.py --test-email
+          else
+            python3 monitor.py
+          fi

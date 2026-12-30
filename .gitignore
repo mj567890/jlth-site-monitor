@@ -1,0 +1,9 @@
+.secrets/
+*.env
+cookies*.txt
+*password*
+*token*
+__pycache__/
+*.py[cod]
+.tools/
+.publish/
