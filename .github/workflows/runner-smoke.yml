@@ -1,0 +1,19 @@
+name: runner-smoke
+on: workflow_dispatch
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - run: echo windows-ok
+  macos:
+    runs-on: macos-latest
+    steps:
+      - run: echo macos-ok
+  arm:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - run: echo arm-ok
+  oldubuntu:
+    runs-on: ubuntu-22.04
+    steps:
+      - run: echo oldubuntu-ok
